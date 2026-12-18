@@ -1,0 +1,8 @@
+cache/
+results_mc/
+__pycache__/
+*.pyc
+.idea/
+.vscode/
+fulltables_mc/
+tables/
