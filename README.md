@@ -64,7 +64,7 @@ pytest test_estimators.py                # consistency checks of the finite-samp
 | `interconnections/population_oracles.py` | exact population-level oracles used by `test_population_reductions.py` |
 | `run_label_shift.py`, `tables_label_shift.py` | experiment runner; statistical comparison and LaTeX tables |
 | `plot_generation_scripts/` | figures |
-| `lascal/` | LasCal (Popordanoska et al., 2024), adapted from the authors' code ([label-shift-calibration](https://github.com/tpopordanoska/label-shift-calibration)) |
+| `lascal/` | LaSCal (Popordanoska, Radevski, Tuytelaars, and Blaschko, *LaSCal: Label-Shift Calibration without Target Labels*, NeurIPS 2024), adapted from the authors' code ([label-shift-calibration](https://github.com/tpopordanoska/label-shift-calibration)) |
 
 The code of the previous (binary; covariate and label shift) version of the paper is in
 [UnifyingProblems](https://github.com/AlexMoreo/UnifyingProblems).
