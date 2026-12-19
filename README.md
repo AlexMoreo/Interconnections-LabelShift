@@ -68,3 +68,9 @@ pytest test_estimators.py                # consistency checks of the finite-samp
 
 The code of the previous (binary; covariate and label shift) version of the paper is in
 [UnifyingProblems](https://github.com/AlexMoreo/UnifyingProblems).
+
+## License
+
+MIT (see `LICENSE`), except for `lascal/`, which is adapted from the authors' implementation of LasCal
+([label-shift-calibration](https://github.com/tpopordanoska/label-shift-calibration)) and remains under its authors'
+terms.
