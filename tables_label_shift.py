@@ -333,6 +333,31 @@ def bootstrap_ci(x, n=2000, seed=0):
     return np.percentile(meds, 2.5), np.percentile(meds, 97.5)
 
 
+def ci_latex(data, tier):
+    """appendix: per task and tested method, the two effect sizes of the main tables (error ratio w.r.t. the median
+    native, ratio w.r.t. the strongest native) with their 95% cluster-bootstrap CIs (datasets resampled)"""
+    lines = [r'\begin{tabular}{lcc}\toprule',
+             r'Method & error ratio [95\% CI] & vs.\ strongest native [95\% CI]\\\midrule']
+    for task in ERROR:
+        df, methods, groups = data[task]
+        natives, base = groups[1][1], groups[0][1]
+        a = compare_to_natives(df, ERROR[task], methods, natives, tier, baselines=base)
+        means = wide(df, ERROR[task]).groupby(level=[0, 1]).mean()
+        top = a.loc[[m for m in methods if a.loc[m, 'verdict']], 'top'].mode()[0]
+        lines.append(r'\multicolumn{3}{l}{\textit{' + TITLE[task] + r'} (strongest native: ' + tex_name(top) + r')}\\')
+        for m in methods:
+            r = a.loc[m]
+            if not r['verdict']:
+                continue
+            lo, hi = bootstrap_ci(means[m] / means[[n for n in natives if n != m]].median(axis=1))
+            lo_t, hi_t = bootstrap_ci(means[m] / means[r['top']])
+            dagger = '' if r['top'] == top else r'$^\dagger$'
+            lines.append(r'\quad ' + tex_name(m) + f' & {r["ratio"]:.2f} [{lo:.2f}, {hi:.2f}] & '
+                         f'{r["ratio_top"]:.2f}{dagger} [{lo_t:.2f}, {hi_t:.2f}]' + r'\\')
+    lines.append(r'\bottomrule\end{tabular}')
+    return '\n'.join(lines)
+
+
 def blocks_latex(data, tier):
     """per task and tested method: verdicts with setups as units vs. datasets as blocks (family-level position u and
     pairwise against the strongest native), and the median ratio to the strongest native with its bootstrap CI"""
@@ -580,6 +605,8 @@ def main(repeats):
         f.write(accuracy_latex())
     with open('tables/blocks.tex', 'wt') as f:  # robustness of the tests (pseudoreplication; appendix)
         f.write(blocks_latex(data, tier))
+    with open('tables/ci.tex', 'wt') as f:  # effect sizes with cluster-bootstrap CIs (appendix)
+        f.write(ci_latex(data, tier))
     t = transfer(data)
     print('\n', t.round(3).to_string(index=False))
     with open('tables/transfer.tex', 'wt') as f:
