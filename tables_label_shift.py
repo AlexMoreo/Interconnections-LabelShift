@@ -324,9 +324,12 @@ def by_dataset(df):
 
 
 def bootstrap_ci(x, n=2000, seed=0):
-    """95% percentile bootstrap CI of the median of x (resampling setups)"""
+    """95% percentile cluster-bootstrap CI of the median of the setup-level series x (indexed by dataset first):
+    datasets are resampled with replacement, each carrying all its setups (classifiers sharing the split)"""
     rng = np.random.default_rng(seed)
-    meds = np.median(rng.choice(x, (n, len(x))), axis=1)
+    clusters = [g.values for _, g in x.groupby(level=0)]
+    meds = [np.median(np.concatenate([clusters[i] for i in rng.integers(len(clusters), size=len(clusters))]))
+            for _ in range(n)]
     return np.percentile(meds, 2.5), np.percentile(meds, 97.5)
 
 
@@ -348,7 +351,7 @@ def blocks_latex(data, tier):
             r = a.loc[m]
             if not r['verdict']:
                 continue
-            lo, hi = bootstrap_ci((means[m] / means[r['top']]).values)
+            lo, hi = bootstrap_ci(means[m] / means[r['top']])
             dagger = '' if r['top'] == top else r'$^\dagger$'
             lines.append(r'\quad ' + tex_name(m) + f' & {r["u"]:.2f} & {VERDICT_TEX[r["verdict"]]} & '
                          f'{VERDICT_TEX[b.loc[m, "verdict"]]} & {r["ratio_top"]:.2f}{dagger} [{lo:.2f}, {hi:.2f}] & '
